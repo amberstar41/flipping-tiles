@@ -10,6 +10,10 @@ import java.util.TimerTask;
 
 // everything that isn't in the view class is in model?
 
+// everything that does output (print) is in view
+// everything that recieves/sends user input is in controller
+// everything else is in model
+
 class Tile {
     private char symbol;
     private boolean flipped;
@@ -78,6 +82,11 @@ class BoardModel {
         return playerScore;
     }
 
+    // Get seconds elapsed
+    public int getSecondsElapsed() {
+        return secondsElapsed;
+    }
+
     public void initializeTiles(int pairs) {
         for (char symbol = 'A'; symbol < 'A' + pairs; symbol++) {
             tiles.add(new Tile(symbol));
@@ -92,14 +101,14 @@ class BoardModel {
 
     public void play() {
         Scanner scanner = new Scanner(System.in);
+        BoardModel model = this;
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run() {
                 secondsElapsed++;
                 if (secondsElapsed >= gameDuration) {
-                    System.out.println("Time's up! Game over.");
-                    System.out.println("Your final score: " + playerScore); // added for testing
+                    TextView.loseGameOver(model);
                     endGame();
                 }
             }
@@ -118,10 +127,8 @@ class BoardModel {
 
         }
 
-        System.out.println("Congratulations! You found all the matches.");
-        System.out.println("Your final score: " + playerScore);
-        System.out.println("Time elapsed: " + secondsElapsed + " seconds");
         scanner.close();
+        TextView.winGameOver(model);
         endGame();
     }
 
@@ -164,7 +171,7 @@ class BoardModel {
         tile.setSeen(true);
         flipsRemaining--;
         if (checkForMatch(tile)) {
-            System.out.println("Match found! (+10 points!)");
+            System.out.println("Match found! +10 points!");
             matchesFound++;
             playerScore += 10; // points earned only if card match
 
@@ -273,6 +280,18 @@ class TextView {
         System.out.println("\n---------------------------");
         System.out.println("Enter the tile number to flip, 'q' to quit, or 'r' to restart: ");
     }
+
+    public static void loseGameOver(BoardModel model) {
+        System.out.println("Time's up! Game over.");
+        System.out.println("Your final score: " + model.getPlayerScore());
+    }
+
+    public static void winGameOver(BoardModel model) {
+        System.out.println("Congratulations! You found all the matches.");
+        System.out.println("Your final score: " + model.getPlayerScore());
+        System.out.println("Time elapsed: " + model.getSecondsElapsed() + " seconds");
+    }
+
 }
 
 // this is the controller for the code
