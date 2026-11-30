@@ -1,7 +1,18 @@
 public interface View {
     void displayBoard(BoardModel model);
+
     void loseGameOver(BoardModel model);
     void winGameOver(BoardModel model);
+
+    void quitMessage();
+    void restartMessage();
+
+    void matchFoundWithPoints(int points);
+    void noMatchWithPenalty(int penalty);
+
+    void errorNotTile();
+    void errorBadTile();
+    void errorUsedTile();
 }
 
 // this is the view secion of the architecture
@@ -44,6 +55,37 @@ class TextView implements View {
         System.out.println("Time elapsed: " + model.getSecondsElapsed() + " seconds");
     }
 
+    public void quitMessage() {
+        System.out.println("Quitting the game. Goodbye!");
+    }
+
+    public void restartMessage() {
+        System.out.println("Restarting the game...");
+    }
+
+    public void matchFoundWithPoints(int points) {
+        System.out.println("Match found! +" + points + " points!");
+    }
+
+    public void noMatchWithPenalty(int penalty) {
+        if (penalty > 0) {
+            System.out.println("No match! Missed seen card(s): -" + penalty + " points.");
+        } else {
+            System.out.println("No match. Try again.");
+        }
+    }
+
+    public void errorNotTile() {
+        System.out.println("Invalid input. Please enter a tile number.");
+    }
+
+    public void errorBadTile() {
+        System.out.println("Invalid tile number. Please enter a valid tile number.");
+    }
+
+    public void errorUsedTile() {
+        System.out.println("Tile already flipped. Try again.");
+    }
 }
 
 class GUIView implements View {
@@ -57,6 +99,34 @@ class GUIView implements View {
 
     public void winGameOver(BoardModel model) {
         System.out.println("Testing GUIView.winGameOver()");
+    }
+
+    public void quitMessage() {
+        System.out.println("Testing GUIView.quitMessage()");
+    }
+
+    public void restartMessage() {
+        System.out.println("Testing GUIView.restartMessage()");
+    }
+
+    public void matchFoundWithPoints(int points) {
+        System.out.println("Testing GUIView.matchFoundWithPoints()");
+    }
+
+    public void noMatchWithPenalty(int penalty) {
+        System.out.println("Testing GUIView.noMatchWithPenalty()");
+    }
+
+    public void errorNotTile() {
+        System.out.println("Testing GUIView.errorNotTile()");
+    }
+
+    public void errorBadTile() {
+        System.out.println("Testing GUIView.errorBadTile()");
+    }
+
+    public void errorUsedTile() {
+        System.out.println("Testing GUIView.errorUsedTile()");
     }
 
 }

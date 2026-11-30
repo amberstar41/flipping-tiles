@@ -16,11 +16,12 @@ import java.util.TimerTask;
 // TO DO LIST!!!
 
 // Part 1: MVC Seperation
-// Move remaining non getters/setters from model to controller
-// Move anything with output from controller to view
+// Move remaining non getters/setters from model to controller (not-manditory)
+// Move anything with output from controller to view (DONE!)
+// Move scanner stuff back to view (needed before gui stuff)
 
 // Part 2: GUI Integration
-// Allow model to hold different types of views (done)
+// Allow model to hold different types of views (DONE!)
 // ??? Idk after that but implement the JFrame stuff
 
 
@@ -37,10 +38,8 @@ class GameController {
         this.view = view;
     }
 
-    public void play() {
-        Scanner scanner = new Scanner(System.in);
-        Timer timer = new Timer();
-        model.setTimer(timer);
+    public void startTimer() {
+        model.setTimer(new Timer());
         model.getTimer().scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run() {
@@ -51,7 +50,12 @@ class GameController {
                 }
             }
         }, 1000, 1000);
+    }
 
+    public void play() {
+        Scanner scanner = new Scanner(System.in);
+        startTimer();
+        
         // this section of code has been modified and moved to controller
         while (model.getMatchesFound() < model.getTiles().size() / 2) {
 
@@ -70,28 +74,16 @@ class GameController {
         model.endGame();
     }
 
-    public void quit() {
-        System.out.println("Quitting the game. Goodbye!");
+    public void restart() {
+        view.restartMessage();
         model.endGame();
-        model.getTimer().cancel();
+        model.restartGame();
+        startTimer();
     }
 
-    public void restart() {
-        System.out.println("Restarting the game...");
-        model.getTimer().cancel();
-        model.restartGame();
-        Timer timer = new Timer();
-        model.setTimer(timer);
-        model.getTimer().scheduleAtFixedRate(new TimerTask() {
-            @Override
-            public void run() {
-                model.setSecondsElapsed(model.getSecondsElapsed() + 1);
-                if (model.getSecondsElapsed() >= model.getGameDuration()) {
-                    System.out.println("Time's up! Game over.");
-                    model.endGame();
-                }
-            }
-        }, 1000, 1000);
+        public void quit() {
+        view.quitMessage();
+        model.endGame();
     }
 
     public void flipTile(Tile tile) {
@@ -110,7 +102,7 @@ class GameController {
         tile.setSeen(true);
         model.setFlipsRemaining(model.getFlipsRemaining() - 1);
         if (model.checkForMatch(tile)) {
-            System.out.println("Match found! +10 points!");
+            view.matchFoundWithPoints(10);
             model.setMatchesFound(model.getMatchesFound() + 1);
             model.addToScore(10); // points earned only if card match
 
@@ -133,11 +125,7 @@ class GameController {
             }
             model.addToScore(-penalty);
 
-            if (penalty > 0) {
-                System.out.println("No match! Missed seen card(s): -" + penalty + " points.");
-            } else {
-                System.out.println("No match. Out of flips. Next turn.");
-            }
+            view.noMatchWithPenalty(penalty);
 
             // Shows both flipped cards for a second so it doesnt
             // reset immediately, so you can see both letters.
@@ -152,7 +140,7 @@ class GameController {
             model.setFlipsRemaining(2); // Reset the flips remaining for the next turn
             model.setFirstTilePreviouslySeen(false);
         } else {
-            System.out.println("No match. Try again.");
+            view.noMatchWithPenalty(0);
         }
     }
 
@@ -169,16 +157,16 @@ class GameController {
         try {
             tileIndex = Integer.parseInt(input);
         } catch (NumberFormatException e) {
-            System.out.println("Invalid input. Please enter a tile number.");
+            view.errorNotTile();
             return true;
         }
         if (tileIndex < 0 || tileIndex >= model.getTiles().size()) {
-            System.out.println("Invalid tile number. Please enter a valid tile number.");
+            view.errorBadTile();
             return true;
         }
         Tile tile = model.getTiles().get(tileIndex);
         if (tile.isFlipped()) {
-            System.out.println("Tile already flipped. Try again.");
+            view.errorUsedTile();
         } else {
             flipTile(tile);
         }
@@ -193,7 +181,7 @@ public class Main {
         
         BoardModel game = new BoardModel();
         TextView view1 = new TextView();
-        GUIView view2 = new GUIView();
+        // GUIView view2 = new GUIView();
 
         GameController controller = new GameController(game, view1);
         // GameController controller = new GameController(game, view2);

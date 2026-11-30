@@ -66,7 +66,7 @@ class BoardModel {
         flipsRemaining = 2; // Set the number of allowed flips per turn
         playerScore = 0;
         secondsElapsed = 0;
-        gameDuration = 120; // Set the game duration in seconds INCREASED FOR TESTING
+        gameDuration = 60; // Set the game duration in seconds INCREASED FOR TESTING
         firstTilePreviouslySeen = false;
     }
 
