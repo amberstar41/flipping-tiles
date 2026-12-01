@@ -8,6 +8,10 @@ import java.util.Scanner;
 import javax.swing.*;
 import java.awt.*;
 
+// This is the View part of the MVC model
+// The original program has been modified so that
+// the code for View is separate from the other aspects
+// of the MVC model (Controller, Model)
 public interface View {
     void displayBoard(int score, List<Tile> tiles);
 
