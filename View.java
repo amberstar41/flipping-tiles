@@ -12,6 +12,9 @@ import java.awt.*;
 // The original program has been modified so that
 // the code for View is separate from the other aspects
 // of the MVC model (Controller, Model)
+// This part of the program is also being used to
+// setup the base for the Jframe code our team plans to
+// use for the GUI
 public interface View {
     void displayBoard(int score, List<Tile> tiles);
 
