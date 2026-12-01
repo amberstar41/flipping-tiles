@@ -1,5 +1,6 @@
 // this part of the code has been modified
-// added more imports
+// Originally, we added more imports
+// However, at the moment they're all commented out
 
 // import java.util.ArrayList;
 // import java.util.Collections;
@@ -23,10 +24,12 @@
 // Implement the JFrame + GUI alternate view
 
 
-
+// This is the main method for the program, the code has been modified
+// To separate the different classes/parts of MVC so that it
+// represents the model accurately
 public class Main {
     public static void main(String[] args) {
-        
+        // Initializing and creating objects below
         BoardModel board = new BoardModel();
         TextView view1 = new TextView();
         GUIView view2 = new GUIView();
