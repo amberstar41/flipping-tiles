@@ -1,8 +1,15 @@
-public interface View {
-    void displayBoard(BoardModel model);
+// import java.util.ArrayList;
+// import java.util.Collections;
+import java.util.List;
+import java.util.Scanner;
+// import java.util.Timer;
+// import java.util.TimerTask;
 
-    void loseGameOver(BoardModel model);
-    void winGameOver(BoardModel model);
+public interface View {
+    void displayBoard(int score, List<Tile> tiles);
+
+    void winGameOver(int score, List<Tile> tiles, int time);
+    void loseGameOver(int score);
 
     void quitMessage();
     void restartMessage();
@@ -10,29 +17,33 @@ public interface View {
     void matchFoundWithPoints(int points);
     void noMatchWithPenalty(int penalty);
 
-    void errorNotTile();
-    void errorBadTile();
-    void errorUsedTile();
+    boolean validTileCheck(Object input, List<Tile> tiles);
+
+    String getInput();
+
 }
 
 // this is the view secion of the architecture
 // this section of code has been modified
 class TextView implements View {
-    public void displayBoard(BoardModel model) {
+
+    private Scanner scanner = new Scanner(System.in);
+
+    public void displayBoard(int score, List<Tile> tiles) {
         System.out.println("\n------- Memory Game -------");
         // Display the score and the board
-        System.out.println("Score: " + model.getPlayerScore());
+        System.out.println("Score: " + score);
         System.out.print("   ");
-        for (int i = 0; i < model.getTiles().size(); i++) {
+        for (int i = 0; i < tiles.size() / 2; i++) {
             System.out.print(i + "\t");
         }
         System.out.println();
-        for (int i = 0; i < model.getTiles().size(); i++) {
-            if (i % 6 == 0) {
+        for (int i = 0; i < tiles.size(); i++) {
+            if (i % (tiles.size() / 2) == 0) {
                 System.out.println();
-                System.out.print(i / 6 + "  ");
+                System.out.print(i / (tiles.size() / 2) + "  ");
             }
-            Tile tile = model.getTiles().get(i);
+            Tile tile = tiles.get(i);
             if (tile.isFlipped()) {
                 System.out.print(tile.getSymbol() + "\t");
             } else {
@@ -43,16 +54,16 @@ class TextView implements View {
         System.out.println("Enter the tile number to flip, 'q' to quit, or 'r' to restart: ");
     }
 
-    public void loseGameOver(BoardModel model) {
-        System.out.println("Time's up! Game over.");
-        System.out.println("Your final score: " + model.getPlayerScore());
+    public void winGameOver(int score, List<Tile> tiles, int time) {
+        displayBoard(score, tiles);
+        System.out.println("Congratulations! You found all the matches.");
+        System.out.println("Your final score: " + score);
+        System.out.println("Time elapsed: " + time + " seconds");
     }
 
-    public void winGameOver(BoardModel model) {
-        displayBoard(model);
-        System.out.println("Congratulations! You found all the matches.");
-        System.out.println("Your final score: " + model.getPlayerScore());
-        System.out.println("Time elapsed: " + model.getSecondsElapsed() + " seconds");
+    public void loseGameOver(int score) {
+        System.out.println("Time's up! Game over.");
+        System.out.println("Your final score: " + score);
     }
 
     public void quitMessage() {
@@ -75,30 +86,43 @@ class TextView implements View {
         }
     }
 
-    public void errorNotTile() {
-        System.out.println("Invalid input. Please enter a tile number.");
+    public boolean validTileCheck(Object input, List<Tile> tiles) {
+        int tileIndex;
+        try {
+           tileIndex = Integer.parseInt(input.toString());
+        } catch (NumberFormatException | NullPointerException e) {
+            System.out.println("Invalid input. Please enter a tile number.");
+            return false;
+        }
+
+        if (tileIndex < 0 || tileIndex >= tiles.size()) {
+            System.out.println("Invalid tile number. Please enter a valid tile number.");
+            return false;
+        }
+        Tile tile = tiles.get(tileIndex);
+        if (tile.isFlipped()) {
+            System.out.println("Tile already flipped. Try again.");
+            return false;
+        }
+        return true;
     }
 
-    public void errorBadTile() {
-        System.out.println("Invalid tile number. Please enter a valid tile number.");
-    }
-
-    public void errorUsedTile() {
-        System.out.println("Tile already flipped. Try again.");
+    public String getInput() {
+        return scanner.nextLine();
     }
 }
 
 class GUIView implements View {
-    public void displayBoard(BoardModel model) {
+    public void displayBoard(int score, List<Tile> tiles) {
         System.out.println("Testing GUIView.displayboard()");
     }
 
-    public void loseGameOver(BoardModel model) {
-        System.out.println("Testing GUIView.loseGameOver()");
+    public void winGameOver(int score, List<Tile> tiles, int time) {
+        System.out.println("Testing GUIView.winGameOver()");
     }
 
-    public void winGameOver(BoardModel model) {
-        System.out.println("Testing GUIView.winGameOver()");
+    public void loseGameOver(int score) {
+        System.out.println("Testing GUIView.loseGameOver()");
     }
 
     public void quitMessage() {
@@ -117,16 +141,22 @@ class GUIView implements View {
         System.out.println("Testing GUIView.noMatchWithPenalty()");
     }
 
-    public void errorNotTile() {
-        System.out.println("Testing GUIView.errorNotTile()");
+    public boolean validTileCheck(Object input, List<Tile> tiles) {
+        System.out.println("Testing GUIView.validTileCheck()");
+        int tileIndex = Integer.parseInt(input.toString());
+        if (tiles.get(tileIndex).isFlipped()) {
+            System.out.println("Returning Output: false");
+            return false;
+        } else {
+            System.out.println("Returning Output: true");
+            return true;
+        }
     }
 
-    public void errorBadTile() {
-        System.out.println("Testing GUIView.errorBadTile()");
-    }
-
-    public void errorUsedTile() {
-        System.out.println("Testing GUIView.errorUsedTile()");
+    public String getInput() {
+        System.out.println("Testing GUIView.getInput()");
+        System.out.println("Returning Output: 0");
+        return "0"; // dummy value, might break things
     }
 
 }

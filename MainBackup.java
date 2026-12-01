@@ -5,27 +5,27 @@ import java.util.Scanner;
 import java.util.Timer;
 import java.util.TimerTask;
 
-class Tile {
-    private char symbol;
-    private boolean flipped;
+// class Tile {
+//     private char symbol;
+//     private boolean flipped;
 
-    public Tile(char symbol) {
-        this.symbol = symbol;
-        this.flipped = false;
-    }
+//     public Tile(char symbol) {
+//         this.symbol = symbol;
+//         this.flipped = false;
+//     }
 
-    public char getSymbol() {
-        return symbol;
-    }
+//     public char getSymbol() {
+//         return symbol;
+//     }
 
-    public boolean isFlipped() {
-        return flipped;
-    }
+//     public boolean isFlipped() {
+//         return flipped;
+//     }
 
-    public void setFlipped(boolean flipped) {
-        this.flipped = flipped;
-    }
-}
+//     public void setFlipped(boolean flipped) {
+//         this.flipped = flipped;
+//     }
+// }
 
 class MemoryGame {
     private List<Tile> tiles;

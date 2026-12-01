@@ -48,8 +48,6 @@ class Tile {
     }
 }
 
-// BY THE END OF THIS, ALL NON GETTERS AND SETTERS SHOULD BE IN CONTROLLER
-
 class BoardModel {
     private List<Tile> tiles;
     private int matchesFound;
@@ -59,6 +57,7 @@ class BoardModel {
     private int secondsElapsed;
     private int gameDuration;
     private boolean firstTilePreviouslySeen;
+    private int pairs;
 
     public BoardModel() {
         tiles = new ArrayList<>();
@@ -68,6 +67,7 @@ class BoardModel {
         secondsElapsed = 0;
         gameDuration = 60; // Set the game duration in seconds INCREASED FOR TESTING
         firstTilePreviouslySeen = false;
+        pairs = 6; // Set as the default value
     }
 
     // Get matches found
@@ -139,17 +139,17 @@ class BoardModel {
         return tiles;
     }
 
-    // EVERYTHING BELOW NEEDS TO BE PUT IN CONTROLLER!
+    public void setPairs(int pairs) {
+        this.pairs = pairs;
+    }
 
-    public void initializeTiles(int pairs) {
+    public void initializeTiles() {
         for (char symbol = 'A'; symbol < 'A' + pairs; symbol++) {
             tiles.add(new Tile(symbol));
             tiles.add(new Tile(symbol));
         }
         Collections.shuffle(tiles);
     }
-
-    // HUGE block of code here moved to controller
 
     public boolean checkForMatch(Tile tile) {
         int count = 0;
@@ -160,9 +160,6 @@ class BoardModel {
         }
         return count == 2;
     }
-
-    // private void displayBoard()
-    // this got exactly 1-1 moved to viewer class
 
     public void resetFlippedTiles() {
         for (Tile tile : tiles) {
@@ -179,7 +176,7 @@ class BoardModel {
         playerScore = 0;
         secondsElapsed = 0;
         firstTilePreviouslySeen = false;
-        initializeTiles(6); // Change the number of pairs as per your preference
+        initializeTiles();
     }
 
     public void endGame() {
