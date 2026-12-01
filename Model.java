@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Timer;
 // import java.util.TimerTask;
 
+// This program is for the model aspect of MVC
+// Code has been modified to separate the model section
+// of code from the rest of the MVC model (Controller, View)
 class Tile {
     private char symbol;
     private boolean flipped;
