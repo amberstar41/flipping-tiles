@@ -1,3 +1,5 @@
+// The imported libraries below have been commented out
+// This is a change from the original code
 // import java.util.ArrayList;
 // import java.util.Collections;
 // import java.util.List;
@@ -5,6 +7,7 @@
 import java.util.Timer;
 import java.util.TimerTask;
 
+// The code below is for the controller in the MVC model
 class GameController {
 
     BoardModel model;
