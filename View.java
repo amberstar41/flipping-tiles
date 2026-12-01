@@ -1,9 +1,12 @@
-// import java.util.ArrayList;
+import java.util.ArrayList;
 // import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 // import java.util.Timer;
 // import java.util.TimerTask;
+
+import javax.swing.*;
+import java.awt.*;
 
 public interface View {
     void displayBoard(int score, List<Tile> tiles);
@@ -113,8 +116,25 @@ class TextView implements View {
 }
 
 class GUIView implements View {
+
+    boolean initilized = false;
+    private JFrame frame = new JFrame("Memory Game");
+    private List<JButton> panels = new ArrayList<>();
+
     public void displayBoard(int score, List<Tile> tiles) {
-        System.out.println("Testing GUIView.displayboard()");
+        if (!initilized) {
+            setUpFrame(tiles);
+        }
+        for (int i = 0; i < tiles.size(); i++) {
+            Tile tile = tiles.get(i);
+            if (tile.isFlipped()) {
+                char symbol = tile.getSymbol();
+                panels.get(i).setText(String.valueOf(symbol));
+            } else {
+                panels.get(i).setText(String.valueOf("[" + i + "]"));
+            }
+        }
+        frame.setVisible(true);
     }
 
     public void winGameOver(int score, List<Tile> tiles, int time) {
@@ -154,9 +174,28 @@ class GUIView implements View {
     }
 
     public String getInput() {
+        // should wait here until it recieves an action
         System.out.println("Testing GUIView.getInput()");
         System.out.println("Returning Output: 0");
         return "0"; // dummy value, might break things
     }
 
+    private void setUpFrame(List<Tile> tiles) {
+        frame.setSize(800, 600);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new GridLayout(2, 4, 10, 10));
+
+        for (int i = 0; i < tiles.size(); i++) {
+            JButton button = new JButton("[" + i + "]");
+
+            button.addActionListener(e -> {
+                System.out.println("Button clicked!");
+                // set tile flipped here
+            });
+
+            frame.add(button);
+            panels.add(button);
+        }
+        initilized = true;
+    }
 }

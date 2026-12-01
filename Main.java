@@ -29,13 +29,14 @@ public class Main {
         
         BoardModel board = new BoardModel();
         TextView view1 = new TextView();
-        // GUIView view2 = new GUIView();
+        GUIView view2 = new GUIView();
 
         GameController textController = new GameController(board, view1);
-        // GameController guiController = new GameController(board, view2);
+        GameController guiController = new GameController(board, view2);
 
         board.setPairs(4); // Change the number of pairs as per your preference
         board.initializeTiles();
-        textController.play();
+        // textController.play();
+        guiController.play();
     }
 }
