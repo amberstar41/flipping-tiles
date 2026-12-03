@@ -137,10 +137,6 @@ class GameController {
     }
 
     public void restart() {
-        // view.restartMessage();
-        // model.endGame();
-        // model.restartGame();
-        // startTimer();
         stopGuiTimers();
         model.endGame();
         model.restartGame();
@@ -157,8 +153,6 @@ class GameController {
 
 
     public void quit() {
-        // view.quitMessage();
-        // model.endGame();
         stopGuiTimers();
         model.endGame();
         view.quitMessage();
@@ -176,7 +170,7 @@ class GameController {
         }
     }
 
-    public void flipTile(Tile tile) {
+   public void flipTile(Tile tile) {
         if (tile.isMatched()) {
             return;
         } 
@@ -190,7 +184,9 @@ class GameController {
         tile.setFlipped(true);
         // seen status
         tile.setSeen(true);
+
         model.setFlipsRemaining(model.getFlipsRemaining() - 1);
+
         if (model.checkForMatch(tile)) {
             view.matchFoundWithPoints(10);
             model.setMatchesFound(model.getMatchesFound() + 1);
@@ -202,6 +198,7 @@ class GameController {
                     t.setMatched(true);
                 }
             }
+
             model.setFlipsRemaining(2);
             model.setFirstTilePreviouslySeen(false);
 
@@ -223,34 +220,41 @@ class GameController {
             view.displayBoard(model.getPlayerScore(), model.getTiles());
 
             if (view instanceof GUIView) {
-                mismatchTimer = new javax.swing.Timer(1500, e -> {
-                    model.resetFlippedTiles();
-                    model.setFlipsRemaining(2);
-                    model.setFirstTilePreviouslySeen(false);
-
-                    mismatchTimer.stop();
-                    mismatchTimer = null;
-
-                    view.displayBoard(model.getPlayerScore(), model.getTiles());
-                });
-
-                mismatchTimer.setRepeats(false);
-                mismatchTimer.start();
-                ((GUIView)view).setBoard(false);
+                GuiMisMatch();
             } else {
-                 try {
-                    Thread.sleep(1500); // Pause 1.5 seconds so you can see the 2nd card
+                try {
+                    Thread.sleep(1500);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                  }
+                }
 
-                  model.resetFlippedTiles();
-                  model.setFlipsRemaining(2);
-                  model.setFirstTilePreviouslySeen(false);
+                model.resetFlippedTiles();
+                model.setFlipsRemaining(2);
+                model.setFirstTilePreviouslySeen(false);
             }
         } 
     }
 
+    // breaking flip tiles into two methods since I made it
+    // really long originally
+    private void GuiMisMatch() {
+         mismatchTimer = new javax.swing.Timer(1500, e -> {
+            model.resetFlippedTiles();
+            model.setFlipsRemaining(2);
+            model.setFirstTilePreviouslySeen(false);
+
+            mismatchTimer.stop();
+            mismatchTimer = null;
+
+            view.displayBoard(model.getPlayerScore(), model.getTiles());
+        });
+
+        mismatchTimer.setRepeats(false);
+        mismatchTimer.start();
+        ((GUIView)view).setBoard(false);
+    }
+
+    
     public boolean control() {
         if (txtGameOvr) {
             return false;
