@@ -15,7 +15,7 @@ public class Main {
         
         // Initializing and creating objects below
         BoardModel board = new BoardModel();
-        board.setPairs(4);
+        board.setPairs(5);
         board.initializeTiles();
         
         // statement to check for correct cla amount
@@ -35,7 +35,7 @@ public class Main {
             SwingUtilities.invokeLater(() -> {
                 GUIView view = new GUIView();
                 GameController guiController = new GameController(board, view);
-                view.setCtrl(guiController);
+                view.setController(guiController);
                 guiController.play();
             });
 

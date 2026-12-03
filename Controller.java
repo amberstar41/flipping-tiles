@@ -70,7 +70,7 @@ class GameController {
     }
 
     public void play() {
-        if (view.getClass() == GUIView.class) {
+        if (view instanceof GUIView) {
             startGUI();
             return;
         }
@@ -275,4 +275,3 @@ class GameController {
         return true;
     }
 }
-
