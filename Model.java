@@ -183,6 +183,11 @@ class BoardModel {
     }
 
     public void endGame() {
-        timer.cancel();
+        // timer.cancel();
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
     }
 }
+
