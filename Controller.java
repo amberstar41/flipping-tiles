@@ -41,7 +41,7 @@ class GameController {
     }
 
     // start gui ver
-    public void startGUI() {
+    private void startGUI() {
         guiGameOvr = false;
         model.setSecondsElapsed(0);
 
@@ -70,6 +70,11 @@ class GameController {
     }
 
     public void play() {
+        if (view.getClass() == GUIView.class) {
+            startGUI();
+            return;
+        }
+
         startTimer();
         
         // this section of code has been modified and moved to controller
