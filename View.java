@@ -122,87 +122,204 @@ class TextView implements View {
     }
 }
 
+// Redoing this section - V
 class GUIView implements View {
+    private JFrame frame;
+    private JPanel boardJPanel;
+    private JLabel scorLabel;
+    private JLabel timeLabel;
+    private JLabel messagLabel;
+    private List<JButton> buttons;
+    private GameController controller;
+    public GUIView() {
+        buttons = new ArrayList<>();
+    }
 
-    boolean initilized = false;
-    private JFrame frame = new JFrame("Memory Game");
-    private List<JButton> panels = new ArrayList<>();
+    // connecting to controller
+    public void setCtrl (GameController controller) {
+        this.controller = controller;
+    }
 
-    public void displayBoard(int score, List<Tile> tiles) {
-        if (!initilized) {
+    // creating game window
+    private void setUpFrame(List<Tile> tiles) {
+        // frame.setSize(800, 600);
+        frame = new JFrame("Memory Game");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new BorderLayout(10, 10));
+        // frame.setLayout(new GridLayout(2, 4, 10, 10));
+
+        // score and timer displayed at top
+        JPanel topPanel = new JPanel(new GridLayout(1, 2));
+        scorLabel = new JLabel("Score: 0", SwingConstants.CENTER);
+        timeLabel = new JLabel("Time: 0 seconds", SwingConstants.CENTER);
+
+        topPanel.add(scorLabel);
+        topPanel.add(timeLabel);
+        frame.add(topPanel, BorderLayout.NORTH);
+
+        // creating card buttons
+        int col = 4;
+        int rows = (tiles.size() + col - 1) / col;
+
+        boardJPanel = new JPanel(new GridLayout(rows, col, 10, 10));
+
+        for (int i = 0; i < tiles.size(); i++) {
+            // JButton button = new JButton("[" + i + "]");
+            final int tileIndex = i;
+
+            JButton button = new JButton("?");
+
+            button.addActionListener(e -> {
+                if (controller != null) {
+                    controller.handleGuiClick(tileIndex);
+                }
+                // System.out.println("Button clicked!");
+                // set tile flipped here
+            });
+
+            // frame.add(button);
+            // panels.add(button);
+            buttons.add(button);
+            boardJPanel.add(button);
+        }
+        frame.add(boardJPanel, BorderLayout.CENTER);
+        // initilized = true;
+
+        // message and controls at bottom
+        JPanel bottoJPanel = new JPanel(new GridLayout(2, 1));
+        messagLabel = new JLabel("Choose a card to begin!", SwingConstants.CENTER);
+        JPanel controls = new JPanel();
+        JButton restarButton = new JButton("Restart");
+        JButton quitButton = new JButton("Quit");
+        restarButton.addActionListener(e -> controller.restart());
+        quitButton.addActionListener(e -> controller.quit());
+        controls.add(restarButton);
+        controls.add(quitButton);
+
+        bottoJPanel.add(messagLabel);
+        bottoJPanel.add(controls);
+
+        frame.add(bottoJPanel, BorderLayout.SOUTH);
+        frame.setSize(800, 600);
+        frame.setLocationRelativeTo(null);
+    }
+
+    // update board when card is flipped
+     public void displayBoard(int score, List<Tile> tiles) {
+        // if (!initilized) {
+        //     setUpFrame(tiles);
+        // }
+        if (frame == null) {
             setUpFrame(tiles);
         }
+        scorLabel.setText("Score: " + score);
+
         for (int i = 0; i < tiles.size(); i++) {
             Tile tile = tiles.get(i);
-            if (tile.isFlipped()) {
-                char symbol = tile.getSymbol();
-                panels.get(i).setText(String.valueOf(symbol));
+            JButton button = buttons.get(i);
+
+            if (tile.isFlipped() || tile.isMatched()) {
+                // char symbol = tile.getSymbol();
+                // panels.get(i).setText(String.valueOf(symbol));
+                button.setText(String.valueOf(tile.getSymbol()));
             } else {
-                panels.get(i).setText(String.valueOf("[" + i + "]"));
+                // panels.get(i).setText(String.valueOf("[" + i + "]"));
+                button.setText("?");
             }
+            button.setEnabled(!tile.isFlipped() && !tile.isMatched());
         }
         frame.setVisible(true);
     }
 
+    public void updateTime(int seconds) {
+        if (timeLabel != null) {
+            timeLabel.setText("Time: " + seconds + " seconds");
+
+        }
+    }
+
+    public void setMsg(String message) {
+        if (messagLabel != null) {
+            messagLabel.setText(message);
+        }
+    }
+
+    public void setBoard(boolean enable) {
+        for (JButton button : buttons) {
+            button.setEnabled(enable);
+        }
+    }
+
     public void winGameOver(int score, List<Tile> tiles, int time) {
-        System.out.println("Testing GUIView.winGameOver()");
+        displayBoard(score, tiles);
+
+        JOptionPane.showMessageDialog(frame, "Congrats! You found all the matches! \n"
+            + "Final score: " + score + "\nTime: " + time + " seconds", "You Win!",
+            JOptionPane.INFORMATION_MESSAGE);
+
+        // System.out.println("Testing GUIView.winGameOver()");
     }
 
     public void loseGameOver(int score) {
-        System.out.println("Testing GUIView.loseGameOver()");
+        JOptionPane.showMessageDialog(frame, "Time's up! \nFinal score: " + score,
+        "Game Over!", JOptionPane.INFORMATION_MESSAGE);
+        setBoard(false);
+        // System.out.println("Testing GUIView.loseGameOver()");
     }
 
     public void quitMessage() {
-        System.out.println("Testing GUIView.quitMessage()");
+        if (frame != null) {
+            frame.dispose();
+        }
+        // System.out.println("Testing GUIView.quitMessage()");
     }
 
     public void restartMessage() {
-        System.out.println("Testing GUIView.restartMessage()");
+        setMsg("Game restarted. Find the matching pairs!");
+        // System.out.println("Testing GUIView.restartMessage()");
     }
 
     public void matchFoundWithPoints(int points) {
-        System.out.println("Testing GUIView.matchFoundWithPoints()");
+        setMsg("Match found! +" + points + " points!");
+        // System.out.println("Testing GUIView.matchFoundWithPoints()");
     }
 
     public void noMatchWithPenalty(int penalty) {
-        System.out.println("Testing GUIView.noMatchWithPenalty()");
+        if (penalty > 0) {
+            setMsg("No match! -" + penalty + " points!");
+        } else {
+            setMsg("No match, please try again");
+        }
+        // System.out.println("Testing GUIView.noMatchWithPenalty()");
     }
 
+    //  using button clicks instead of console input
     public boolean validTileCheck(Object input, List<Tile> tiles) {
-        System.out.println("Testing GUIView.validTileCheck()");
-        int tileIndex = Integer.parseInt(input.toString());
-        if (tiles.get(tileIndex).isFlipped()) {
-            System.out.println("Returning Output: false");
+        // System.out.println("Testing GUIView.validTileCheck()");
+        // int tileIndex = Integer.parseInt(input.toString());
+        // if (tiles.get(tileIndex).isFlipped()) {
+        //     System.out.println("Returning Output: false");
+        //     return false;
+        // } else {
+        //     System.out.println("Returning Output: true");
+        //     return true;
+        // }
+        try {
+            int index = Integer.parseInt(input.toString());
+
+            return index >= 0 && index < tiles.size() && !tiles.get(index).isFlipped()
+            && !tiles.get(index).isMatched();
+        } catch (NumberFormatException | NullPointerException e) {
             return false;
-        } else {
-            System.out.println("Returning Output: true");
-            return true;
         }
     }
 
     public String getInput() {
         // should wait here until it recieves an action
-        System.out.println("Testing GUIView.getInput()");
-        System.out.println("Returning Output: 0");
-        return "0"; // dummy value, might break things
+        // System.out.println("Testing GUIView.getInput()");
+        // System.out.println("Returning Output: 0");
+        // return "0"; // dummy value, might break things
+        return "";
     }
 
-    private void setUpFrame(List<Tile> tiles) {
-        frame.setSize(800, 600);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLayout(new GridLayout(2, 4, 10, 10));
-
-        for (int i = 0; i < tiles.size(); i++) {
-            JButton button = new JButton("[" + i + "]");
-
-            button.addActionListener(e -> {
-                System.out.println("Button clicked!");
-                // set tile flipped here
-            });
-
-            frame.add(button);
-            panels.add(button);
-        }
-        initilized = true;
-    }
 }
