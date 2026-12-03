@@ -12,62 +12,169 @@ class GameController {
 
     BoardModel model;
     View view;
+    private javax.swing.Timer guiTimer;
+    private javax.swing.Timer mismatchTimer;
+    private boolean guiGameOvr;
+    private boolean txtGameOvr;
 
     public GameController(BoardModel model, View view) {
         this.model = model;
         this.view = view;
+        guiGameOvr = false;
+        txtGameOvr = false;
     }
 
     public void startTimer() {
+        txtGameOvr = false;
         model.setTimer(new Timer());
         model.getTimer().scheduleAtFixedRate(new TimerTask() {
             @Override
             public void run() {
                 model.setSecondsElapsed(model.getSecondsElapsed() + 1);
                 if (model.getSecondsElapsed() >= model.getGameDuration()) {
-                    view.loseGameOver(model.getPlayerScore());
+                    txtGameOvr = true;
                     model.endGame();
+                    view.loseGameOver(model.getPlayerScore());
                 }
             }
         }, 1000, 1000);
+    }
+
+    // start gui ver
+    public void startGUI() {
+        guiGameOvr = false;
+        model.setSecondsElapsed(0);
+
+        view.displayBoard(model.getPlayerScore(), model.getTiles());
+        updateGuiTime();
+
+        guiTimer = new javax.swing.Timer(1000, e -> {
+            model.setSecondsElapsed(model.getSecondsElapsed() + 1);
+            updateGuiTime();
+
+            if (model.getSecondsElapsed() >= model.getGameDuration()) {
+                guiTimer.stop();
+                guiGameOvr = true;
+                view.loseGameOver(model.getPlayerScore());
+            }
+        });
+
+        guiTimer.start();
+        
+    }
+
+    private void updateGuiTime() {
+        if (view instanceof GUIView) {
+            ((GUIView) view).updateTime(model.getSecondsElapsed());
+        }
     }
 
     public void play() {
         startTimer();
         
         // this section of code has been modified and moved to controller
-        while (model.getMatchesFound() < model.getTiles().size() / 2) {
+        while (!txtGameOvr && model.getMatchesFound() < model.getTiles().size() / 2) {
 
             view.displayBoard(model.getPlayerScore(), model.getTiles());
 
-            if (control()) {
-                continue;
-            } else {
+            if (!control()) {
                 return;
-            }
+            } 
+        }
 
+        if (txtGameOvr) {
+            return;
         }
 
         view.winGameOver(model.getPlayerScore(), model.getTiles(), model.getSecondsElapsed());
         model.endGame();
     }
 
-    public void restart() {
-        view.restartMessage();
-        model.endGame();
-        model.restartGame();
-        startTimer();
+    // should be called when button is clicked in gui ver
+    public void handleGuiClick(int tileIndex) {
+        if (guiGameOvr || model.getSecondsElapsed() >= model.getGameDuration()) {
+            return;
+        }
+        if (mismatchTimer != null && mismatchTimer.isRunning()) {
+            return;
+
+        }
+
+        if (tileIndex < 0 || tileIndex >= model.getTiles().size()) {
+            return;
+        }
+
+        Tile tile = model.getTiles().get(tileIndex);
+
+        if (tile.isFlipped() || tile.isMatched()) {
+            return;
+        }
+
+        flipTile(tile);
+
+        view.displayBoard(model.getPlayerScore(), model.getTiles());
+
+        if (mismatchTimer != null && mismatchTimer.isRunning()) {
+            ((GUIView) view).setBoard(false);
+        }
+        if (model.getMatchesFound() == model.getTiles().size() / 2) {
+            finishGuiWin();
+        }
     }
 
-    public void quit() {
-        view.quitMessage();
+    private void finishGuiWin() {
+        guiGameOvr = true;
+        if (guiTimer != null) {
+            guiTimer.stop();
+        }
+
+        view.winGameOver(model.getPlayerScore(), model.getTiles(), model.getSecondsElapsed());
+    }
+
+    public void restart() {
+        // view.restartMessage();
+        // model.endGame();
+        // model.restartGame();
+        // startTimer();
+        stopGuiTimers();
         model.endGame();
+        model.restartGame();
+
+        guiGameOvr = false;
+        view.restartMessage();
+
+        if (view instanceof GUIView) {
+            startGUI();
+        } else {
+            startTimer();
+        }
+    }
+
+
+    public void quit() {
+        // view.quitMessage();
+        // model.endGame();
+        stopGuiTimers();
+        model.endGame();
+        view.quitMessage();
+    }
+
+    private void stopGuiTimers() {
+        if (guiTimer != null) {
+            guiTimer.stop();
+            guiTimer = null;
+        }
+
+        if (mismatchTimer != null) {
+            mismatchTimer.stop();
+            mismatchTimer = null;
+        }
     }
 
     public void flipTile(Tile tile) {
         if (tile.isMatched()) {
             return;
-        }
+        } 
 
         // Check if this tile was ALREADY seen before this flip
         boolean wasAlreadySeen = tile.isSeen();
@@ -91,6 +198,7 @@ class GameController {
                 }
             }
             model.setFlipsRemaining(2);
+            model.setFirstTilePreviouslySeen(false);
 
         } else if (model.getFlipsRemaining() == 0) {
             // Deduct points ONLY if seen cards are not correctly matched
@@ -108,21 +216,41 @@ class GameController {
             // Shows both flipped cards for a second so it doesnt
             // reset immediately, so you can see both letters.
             view.displayBoard(model.getPlayerScore(), model.getTiles());
-            try {
-                Thread.sleep(1500); // Pause 1.5 seconds so you can see the 2nd card
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
 
-            model.resetFlippedTiles();
-            model.setFlipsRemaining(2); // Reset the flips remaining for the next turn
-            model.setFirstTilePreviouslySeen(false);
-        } else {
-            view.noMatchWithPenalty(0);
-        }
+            if (view instanceof GUIView) {
+                mismatchTimer = new javax.swing.Timer(1500, e -> {
+                    model.resetFlippedTiles();
+                    model.setFlipsRemaining(2);
+                    model.setFirstTilePreviouslySeen(false);
+
+                    mismatchTimer.stop();
+                    mismatchTimer = null;
+
+                    view.displayBoard(model.getPlayerScore(), model.getTiles());
+                });
+
+                mismatchTimer.setRepeats(false);
+                mismatchTimer.start();
+                ((GUIView)view).setBoard(false);
+            } else {
+                 try {
+                    Thread.sleep(1500); // Pause 1.5 seconds so you can see the 2nd card
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                  }
+
+                  model.resetFlippedTiles();
+                  model.setFlipsRemaining(2);
+                  model.setFirstTilePreviouslySeen(false);
+            }
+        } 
     }
 
     public boolean control() {
+        if (txtGameOvr) {
+            return false;
+        }
+
         String input = view.getInput();
 
         if (input.equalsIgnoreCase("q")) {
@@ -142,3 +270,4 @@ class GameController {
         return true;
     }
 }
+
