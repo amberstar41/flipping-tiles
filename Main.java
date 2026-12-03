@@ -8,7 +8,7 @@
 // import java.util.Scanner;
 // import java.util.Timer;
 // import java.util.TimerTask;
-
+import javax.swing.SwingUtilities;
 // line to compile:
 // javac Main.java Model.java View.java Controller.java
 
@@ -31,15 +31,32 @@ public class Main {
     public static void main(String[] args) {
         // Initializing and creating objects below
         BoardModel board = new BoardModel();
-        TextView view1 = new TextView();
-        GUIView view2 = new GUIView();
-
-        GameController textController = new GameController(board, view1);
-        GameController guiController = new GameController(board, view2);
-
-        board.setPairs(4); // Change the number of pairs as per your preference
+        board.setPairs(4);
         board.initializeTiles();
-        // textController.play();
-        guiController.play();
+        // TextView view1 = new TextView();
+        // GUIView view2 = new GUIView();
+
+        // GameController textController = new GameController(board, view1);
+        // GameController guiController = new GameController(board, view2);
+
+        // board.setPairs(4); // Change the number of pairs as per your preference
+        // board.initializeTiles();
+        // // textController.play();
+        // guiController.play();
+
+        //  passing text as an argument for console ver
+        if (args.length > 0 && args[0].equalsIgnoreCase("text")) {
+            TextView view1 = new TextView();
+            GameController textController = new GameController(board, view1);
+            textController.play();
+
+        } else {
+            SwingUtilities.invokeLater(() -> {
+                GUIView view2 = new GUIView();
+                GameController guiController = new GameController(board, view2);
+                view2.setCtrl(guiController);
+                guiController.startGUI();
+            });
+        }
     }
 }
