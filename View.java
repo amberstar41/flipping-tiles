@@ -1,16 +1,25 @@
+// Original imports moved from Main
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+// Added imports to help with gui view
 import javax.swing.*;
 import java.awt.*;
 
-// This is the View part of the MVC model
+// This is the View part of the MVC model.
 // The original program has been modified so that
 // the code for View is separate from the other aspects
+
 // of the MVC model (Controller, Model)
+
 // This part of the program is also being used to
-// setup the base for the Jframe code our team plans to
-// use for the GUI
+// setup the base for the Jframe code our team plans to use for the GUI
+
+// To make the view implementation easier, an interface got created
+// so the different views could have seperate implementations
+// under the name method name.
+// All repeated methods that both inplementations shared are
+// present in the interface.
 public interface View {
     void displayBoard(int score, List<Tile> tiles);
 
@@ -25,21 +34,24 @@ public interface View {
 
     boolean validTileCheck(Object input, List<Tile> tiles);
 
-    String getInput();
-
+    String getInput(); // this might get removed [@TODO]
 }
-
 // this is the view secion of the architecture
 // this section of code has been modified
 class TextView implements View {
-
+    
+    // Scanner object got moved to a paramter so it didn't need
+    // to be recreated every time input was read or exist outside view
     private Scanner scanner = new Scanner(System.in);
 
+    // This method got directly copied from the original
     public void displayBoard(int score, List<Tile> tiles) {
         System.out.println("\n------- Memory Game -------");
-        // Display the score and the board
         System.out.println("Score: " + score);
         System.out.print("   ");
+        
+        // For statement changed to have text look better
+        // to have correct column numbers
         for (int i = 0; i < tiles.size() / 2; i++) {
             System.out.print(i + "\t");
         }
@@ -59,6 +71,8 @@ class TextView implements View {
         System.out.println("\n---------------------------");
         System.out.println("Enter the tile number to flip, 'q' to quit, or 'r' to restart: ");
     }
+
+     // All text methods had their text directly copied from original
 
     public void winGameOver(int score, List<Tile> tiles, int time) {
         displayBoard(score, tiles);
@@ -85,6 +99,7 @@ class TextView implements View {
     }
 
     public void noMatchWithPenalty(int penalty) {
+        // Added panalty mechanic for repeated tiles
         if (penalty > 0) {
             System.out.println("No match! Missed seen card(s): -" + penalty + " points.");
         } else {
@@ -92,6 +107,9 @@ class TextView implements View {
         }
     }
 
+     // Method to validate if an input is selecting a valid tile,
+    // along with returning specific output if it isn't.
+    // All errors in tile checks were merged into a single method.
     public boolean validTileCheck(Object input, List<Tile> tiles) {
         int tileIndex;
         try {
@@ -101,10 +119,13 @@ class TextView implements View {
             return false;
         }
 
+        // Check if the input is in the board size
         if (tileIndex < 0 || tileIndex >= tiles.size()) {
             System.out.println("Invalid tile number. Please enter a valid tile number.");
             return false;
         }
+        
+         // Check if the input is not already flipped
         Tile tile = tiles.get(tileIndex);
         if (tile.isFlipped()) {
             System.out.println("Tile already flipped. Try again.");
@@ -113,109 +134,109 @@ class TextView implements View {
         return true;
     }
 
+    // Calls the scanner to be used in the controller
     public String getInput() {
         return scanner.nextLine();
     }
 }
 
-// Redoing this section - V
+
+// This is the gui view implementation of the view interface.
+// None of this is from the original version, all methods made by the team.
 class GUIView implements View {
     private JFrame frame;
     private JPanel boardJPanel;
-    private JLabel scorLabel;
+    private JLabel scoreLabel;
     private JLabel timeLabel;
-    private JLabel messagLabel;
-    private List<JButton> buttons;
+    private JLabel messageLabel;
+    private List<JButton> buttons = new ArrayList<>();
     private GameController controller;
-    public GUIView() {
-        buttons = new ArrayList<>();
-    }
+    
 
-    // connecting to controller
-    public void setCtrl (GameController controller) {
+     // Connect view back to controller
+    public void setController (GameController controller) {
         this.controller = controller;
     }
 
-    // creating game window
+     // Create the gui frame at the start of the game
     private void setUpFrame(List<Tile> tiles) {
-        // frame.setSize(800, 600);
         frame = new JFrame("Memory Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // Original tests used grid layout, switched to border layout
+        // with grid layouts inside them to help with added components
+        // other than the tile buttons.
         frame.setLayout(new BorderLayout(10, 10));
-        // frame.setLayout(new GridLayout(2, 4, 10, 10));
 
-        // score and timer displayed at top
-        JPanel topPanel = new JPanel(new GridLayout(1, 2));
-        scorLabel = new JLabel("Score: 0", SwingConstants.CENTER);
+        // Score and timer displayed at top with default values
+        JPanel topJPanel = new JPanel(new GridLayout(1, 2));
+        scoreLabel = new JLabel("Score: 0", SwingConstants.CENTER);
         timeLabel = new JLabel("Time: 0 seconds", SwingConstants.CENTER);
+        topJPanel.add(scoreLabel);
+        topJPanel.add(timeLabel);
+        frame.add(topJPanel, BorderLayout.NORTH);
 
-        topPanel.add(scorLabel);
-        topPanel.add(timeLabel);
-        frame.add(topPanel, BorderLayout.NORTH);
-
-        // creating card buttons
+        // Creating card buttons section
         int rows = (tiles.size() + 3) / 4;
         boardJPanel = new JPanel(new GridLayout(rows, 4, 10, 10));
 
+        // Repeat for every needed tile
         for (int i = 0; i < tiles.size(); i++) {
-            // JButton button = new JButton("[" + i + "]");
             final int tileIndex = i;
 
             JButton button = new JButton("?");
 
+            // Call controller method to read input when clicked
             button.addActionListener(e -> {
                 controller.handleGuiClick(tileIndex);
-                // System.out.println("Button clicked!");
-                // set tile flipped here
             });
 
-            // frame.add(button);
-            // panels.add(button);
             buttons.add(button);
             boardJPanel.add(button);
         }
+        // Add grid of tiles to the frame's middle
         frame.add(boardJPanel, BorderLayout.CENTER);
-        // initilized = true;
 
-        // message and controls at bottom
-        JPanel bottoJPanel = new JPanel(new GridLayout(2, 1));
-        messagLabel = new JLabel("Choose a card to begin!", SwingConstants.CENTER);
+
+       // Message and controls at bottom
+        JPanel bottomJPanel = new JPanel(new GridLayout(2, 1));
+        messageLabel = new JLabel("Choose a card to begin!", SwingConstants.CENTER); // initial text
         JPanel controls = new JPanel();
-        JButton restarButton = new JButton("Restart");
+        
+        // Make restart and quit buttons
+        JButton restartButton = new JButton("Restart");
         JButton quitButton = new JButton("Quit");
-        restarButton.addActionListener(e -> controller.restart());
+        restartButton.addActionListener(e -> controller.restart());
         quitButton.addActionListener(e -> controller.quit());
-        controls.add(restarButton);
+        controls.add(restartButton);
         controls.add(quitButton);
 
-        bottoJPanel.add(messagLabel);
-        bottoJPanel.add(controls);
-
-        frame.add(bottoJPanel, BorderLayout.SOUTH);
+        // Add message label and control panel
+        bottomJPanel.add(messageLabel);
+        bottomJPanel.add(controls);
+        frame.add(bottomJPanel, BorderLayout.SOUTH);
+        
+        // Final initialization of the frame
         frame.setSize(800, 600);
         frame.setLocationRelativeTo(null);
     }
 
-    // update board when card is flipped
+    // updates the board when card is flipped
      public void displayBoard(int score, List<Tile> tiles) {
-        // if (!initilized) {
-        //     setUpFrame(tiles);
-        // }
+        // if the frame doesn't exist, then create a frame
         if (frame == null) {
             setUpFrame(tiles);
         }
-        scorLabel.setText("Score: " + score);
-
+        scoreLabel.setText("Score: " + score);
+    
         for (int i = 0; i < tiles.size(); i++) {
             Tile tile = tiles.get(i);
             JButton button = buttons.get(i);
 
             if (tile.isFlipped() || tile.isMatched()) {
-                // char symbol = tile.getSymbol();
-                // panels.get(i).setText(String.valueOf(symbol));
+              // read the symbol of each tile
                 button.setText(String.valueOf(tile.getSymbol()));
             } else {
-                // panels.get(i).setText(String.valueOf("[" + i + "]"));
+                // do not show symbol if not flipped
                 button.setText("?");
             }
             button.setEnabled(!tile.isFlipped() && !tile.isMatched());
@@ -223,54 +244,57 @@ class GUIView implements View {
         frame.setVisible(true);
     }
 
+    // Setter for the timer label
     public void updateTime(int seconds) {
         if (timeLabel != null) {
             timeLabel.setText("Time: " + seconds + " seconds");
-
         }
     }
 
+    // Setter for the text message at the bottom of the screen
     public void setMsg(String message) {
-        if (messagLabel != null) {
-            messagLabel.setText(message);
-        }
+            if (messageLabel != null) {
+                messageLabel.setText(message);
+            }
     }
 
+    // Method to easily enable or disable all buttons on the board
     public void setBoard(boolean enable) {
         for (JButton button : buttons) {
             button.setEnabled(enable);
         }
     }
 
+    // Pop up command when the player wins the game
     public void winGameOver(int score, List<Tile> tiles, int time) {
         displayBoard(score, tiles);
 
         JOptionPane.showMessageDialog(frame, "Congrats! You found all the matches! \n"
             + "Final score: " + score + "\nTime: " + time + " seconds", "You Win!",
             JOptionPane.INFORMATION_MESSAGE);
-
-        // System.out.println("Testing GUIView.winGameOver()");
     }
 
+    // Pop up command when the player loses the game
     public void loseGameOver(int score) {
         JOptionPane.showMessageDialog(frame, "Time's up! \nFinal score: " + score,
         "Game Over!", JOptionPane.INFORMATION_MESSAGE);
+        // Disable all tiles since the game is stopped
         setBoard(false);
-        // System.out.println("Testing GUIView.loseGameOver()");
     }
 
+    // Remove the frame when quit is called
     public void quitMessage() {
         if (frame != null) {
             frame.dispose();
         }
-        // System.out.println("Testing GUIView.quitMessage()");
     }
 
+    // Set text when restart is called
     public void restartMessage() {
         setMsg("Game restarted. Find the matching pairs!");
-        // System.out.println("Testing GUIView.restartMessage()");
     }
 
+    // Display method for when the user finds a match
     public void matchFoundWithPoints(int points) {
         setMsg("Match found! +" + points + " points!");
         // System.out.println("Testing GUIView.matchFoundWithPoints()");
@@ -280,12 +304,12 @@ class GUIView implements View {
         if (penalty > 0) {
             setMsg("No match! -" + penalty + " points!");
         } else {
-            setMsg("No match, please try again");
+                setMsg("No match, Please try again.");
         }
-        // System.out.println("Testing GUIView.noMatchWithPenalty()");
     }
 
-    //  using button clicks instead of console input
+     // Method to check if a tile is a valid choice
+    // Most of logic is similar to text view without the text output
     public boolean validTileCheck(Object input, List<Tile> tiles) {
       
         try {
@@ -294,16 +318,14 @@ class GUIView implements View {
             return index >= 0 && index < tiles.size() && !tiles.get(index).isFlipped()
             && !tiles.get(index).isMatched();
         } catch (NumberFormatException | NullPointerException e) {
+             // Theoretically should never get here because input it recieves from
+            // an index already the same size the tile ArrayList
             return false;
         }
     }
 
+     // Placeholder method required by interface
     public String getInput() {
-        // should wait here until it recieves an action
-        // System.out.println("Testing GUIView.getInput()");
-        // System.out.println("Returning Output: 0");
-        // return "0"; // dummy value, might break things
         return "";
     }
-
 }
