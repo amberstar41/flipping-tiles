@@ -82,7 +82,7 @@ class BoardModel {
         flipsRemaining = 2; // Set the number of allowed flips per turn
         playerScore = 0;
         secondsElapsed = 0;
-        gameDuration = 30; // Set the game duration in seconds
+        gameDuration = 5; // Set the game duration in seconds
         firstTilePreviouslySeen = false;
         pairs = 6; // Set as the default value, changed in Main.java
     }

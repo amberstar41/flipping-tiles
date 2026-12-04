@@ -106,6 +106,7 @@ class GameController {
 
             view.winGameOver(model.getPlayerScore(), model.getTiles(), model.getSecondsElapsed());
             // model.endGame();
+            model.getTimer().cancel();
             control();
         }
     }
