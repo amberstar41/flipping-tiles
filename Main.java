@@ -14,6 +14,17 @@ import javax.swing.SwingUtilities;
 public class Main {
     public static void main(String[] args) {
         
+        // statement to check for correct cla amount
+        if (args.length != 1) {
+            System.out.println("Error! Please run with exactly 1 command line argument.");
+            return;
+        }
+
+        if (!(args[0].equalsIgnoreCase("text") || args[0].equalsIgnoreCase("gui"))) {
+            System.out.println("Error! Please enter either \"text\" or \"view\" as an argument.");
+            return;
+        }
+
         // Prompts the user how many pairs they want
         Scanner firstScanner = new Scanner(System.in);
         System.out.print("How many pairs of tiles would you like to play with? ");
@@ -23,12 +34,6 @@ public class Main {
         BoardModel board = new BoardModel();
         board.setPairs(wantedPairs);
         board.initializeTiles();
-        
-        // statement to check for correct cla amount
-        if (args.length != 1) {
-            System.out.println("Error! Please run with exactly 1 command line argument.");
-            return;
-        }
 
         // passing text as an argument for console version
         if (args[0].equalsIgnoreCase("text")) {
@@ -44,10 +49,6 @@ public class Main {
                 view.setController(guiController);
                 guiController.play();
             });
-
-        // handles invalid inputs
-        } else {
-            System.out.println("Error! Please enter either \"text\" or \"view\" as an argument.");
         }
         firstScanner.close();
     }
