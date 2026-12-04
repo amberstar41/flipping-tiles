@@ -21,7 +21,7 @@ public class Main {
         }
 
         if (!(args[0].equalsIgnoreCase("text") || args[0].equalsIgnoreCase("gui"))) {
-            System.out.println("Error! Please enter either \"text\" or \"view\" as an argument.");
+            System.out.println("Error! Please enter either \"text\" or \"gui\" as an argument.");
             return;
         }
 
