@@ -9,7 +9,6 @@ import java.awt.*;
 // This is the View part of the MVC model.
 // The original program has been modified so that
 // the code for View is separate from the other aspects
-
 // of the MVC model (Controller, Model)
 
 // This part of the program is also being used to
@@ -33,9 +32,8 @@ public interface View {
     void noMatchWithPenalty(int penalty);
 
     boolean validTileCheck(Object input, List<Tile> tiles);
-
-    String getInput(); // this might get removed [@TODO]
 }
+
 // this is the view secion of the architecture
 // this section of code has been modified
 class TextView implements View {
@@ -72,7 +70,7 @@ class TextView implements View {
         System.out.println("Enter the tile number to flip, 'q' to quit, or 'r' to restart: ");
     }
 
-     // All text methods had their text directly copied from original
+    // All text methods had their text directly copied from original
 
     public void winGameOver(int score, List<Tile> tiles, int time) {
         displayBoard(score, tiles);
@@ -107,7 +105,7 @@ class TextView implements View {
         }
     }
 
-     // Method to validate if an input is selecting a valid tile,
+    // Method to validate if an input is selecting a valid tile,
     // along with returning specific output if it isn't.
     // All errors in tile checks were merged into a single method.
     public boolean validTileCheck(Object input, List<Tile> tiles) {
@@ -144,21 +142,28 @@ class TextView implements View {
 // This is the gui view implementation of the view interface.
 // None of this is from the original version, all methods made by the team.
 class GUIView implements View {
+
+    // Various JFrame elements to hold the game screens and elements
     private JFrame frame;
     private JPanel boardJPanel;
+
+    // Labels for user score, time elapsed, and the bottom-screen message
     private JLabel scoreLabel;
     private JLabel timeLabel;
     private JLabel messageLabel;
+
+    // ArrayList of buttons each representing a tile
     private List<JButton> buttons = new ArrayList<>();
+
+    // Reference back to the controller object
     private GameController controller;
     
-
-     // Connect view back to controller
+    // Connect view object back to the controller
     public void setController (GameController controller) {
         this.controller = controller;
     }
 
-     // Create the gui frame at the start of the game
+    // Create the gui frame at the start of the game
     private void setUpFrame(List<Tile> tiles) {
         frame = new JFrame("Memory Game");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -197,7 +202,7 @@ class GUIView implements View {
         frame.add(boardJPanel, BorderLayout.CENTER);
 
 
-       // Message and controls at bottom
+        // Message and controls at bottom
         JPanel bottomJPanel = new JPanel(new GridLayout(2, 1));
         messageLabel = new JLabel("Choose a card to begin!", SwingConstants.CENTER); // initial text
         JPanel controls = new JPanel();
@@ -253,9 +258,9 @@ class GUIView implements View {
 
     // Setter for the text message at the bottom of the screen
     public void setMsg(String message) {
-            if (messageLabel != null) {
-                messageLabel.setText(message);
-            }
+        if (messageLabel != null) {
+            messageLabel.setText(message);
+        }
     }
 
     // Method to easily enable or disable all buttons on the board
@@ -308,7 +313,7 @@ class GUIView implements View {
         }
     }
 
-     // Method to check if a tile is a valid choice
+    // Method to check if a tile is a valid choice
     // Most of logic is similar to text view without the text output
     public boolean validTileCheck(Object input, List<Tile> tiles) {
       
@@ -318,14 +323,9 @@ class GUIView implements View {
             return index >= 0 && index < tiles.size() && !tiles.get(index).isFlipped()
             && !tiles.get(index).isMatched();
         } catch (NumberFormatException | NullPointerException e) {
-             // Theoretically should never get here because input it recieves from
+            // Theoretically should never get here because input it recieves from
             // an index already the same size the tile ArrayList
             return false;
         }
-    }
-
-     // Placeholder method required by interface
-    public String getInput() {
-        return "";
     }
 }

@@ -1,5 +1,6 @@
 // All other important statements have been moved to the other java files
 // Only SwingUtilities is used in the main functions
+import java.util.Scanner;
 import javax.swing.SwingUtilities;
 
 // line to compile:
@@ -13,9 +14,14 @@ import javax.swing.SwingUtilities;
 public class Main {
     public static void main(String[] args) {
         
+        // Prompts the user how many pairs they want
+        Scanner firstScanner = new Scanner(System.in);
+        System.out.print("How many pairs of tiles would you like to play with? ");
+        int wantedPairs = firstScanner.nextInt();
+
         // Initializing and creating objects below
         BoardModel board = new BoardModel();
-        board.setPairs(5);
+        board.setPairs(wantedPairs);
         board.initializeTiles();
         
         // statement to check for correct cla amount
@@ -43,5 +49,6 @@ public class Main {
         } else {
             System.out.println("Error! Please enter either \"text\" or \"view\" as an argument.");
         }
+        firstScanner.close();
     }
 }
